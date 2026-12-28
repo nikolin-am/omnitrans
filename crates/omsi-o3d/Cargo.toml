@@ -1,0 +1,18 @@
+# Copied from openOMSI b75b799 (AGPL-3.0-only); changed 2026-12-29: faster .o3d reading.
+[package]
+name = "omsi-o3d"
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0-only"
+description = "Loader for OMSI .o3d binary meshes and DirectX .x meshes"
+
+[dependencies]
+thiserror = "2"
+glam = "0.30"
+log = "0.4"
+encoding_rs = "0.8"
+half = "2"
+omsi-cfg = { git = "https://github.com/openOMSI-org/openOMSI", rev = "b75b79957e27e8879407999aee5600026a673814" }
+gltf = { version = "1.4", default-features = false, features = ["utils", "names", "extras"] }
+serde_json = "1"
+ufbx = "0.11"

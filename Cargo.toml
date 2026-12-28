@@ -14,8 +14,8 @@ anyhow = "1"
 mimalloc = { version = "0.1.52", default-features = false, features = ["v2"] }
 
 # To change one crate: copy it into crates/<name> and uncomment (one line per crate).
-# [patch."https://github.com/openOMSI-org/openOMSI"]
-# omsi-loading = { path = "crates/omsi-loading" }
+[patch."https://github.com/openOMSI-org/openOMSI"]
+omsi-o3d = { path = "crates/omsi-o3d" }
 
 # Cargo ignores a dependency's own profiles and patches, so upstream's are repeated here.
 [profile.release]
