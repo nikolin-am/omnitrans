@@ -56,3 +56,6 @@ wgpu-hal = { git = "https://github.com/openOMSI-org/wgpu-openomsi", rev = "dd80c
 wgpu-types = { git = "https://github.com/openOMSI-org/wgpu-openomsi", rev = "dd80c534c452e3ab6f8fb6056af02ab4cdd2a10a" }
 wgpu-naga-bridge = { git = "https://github.com/openOMSI-org/wgpu-openomsi", rev = "dd80c534c452e3ab6f8fb6056af02ab4cdd2a10a" }
 naga = { git = "https://github.com/openOMSI-org/wgpu-openomsi", rev = "dd80c534c452e3ab6f8fb6056af02ab4cdd2a10a" }
+
+[workspace]
+members = ["crates/omnitrans-tram"]
