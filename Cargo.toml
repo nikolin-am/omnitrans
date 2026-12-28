@@ -1,0 +1,58 @@
+[package]
+name = "omnitrans"
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0-only"
+
+# Upstream crates come straight from GitHub, all pinned to one commit.
+[dependencies]
+omsi-app = { git = "https://github.com/openOMSI-org/openOMSI", rev = "b75b79957e27e8879407999aee5600026a673814" }
+omsi-guard = { git = "https://github.com/openOMSI-org/openOMSI", rev = "b75b79957e27e8879407999aee5600026a673814" }
+anyhow = "1"
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
+mimalloc = { version = "0.1.52", default-features = false, features = ["v2"] }
+
+# To change one crate: copy it into crates/<name> and uncomment (one line per crate).
+# [patch."https://github.com/openOMSI-org/openOMSI"]
+# omsi-loading = { path = "crates/omsi-loading" }
+
+# Cargo ignores a dependency's own profiles and patches, so upstream's are repeated here.
+[profile.release]
+opt-level = 3
+debug = 1
+codegen-units = 4
+lto = "thin"
+
+# (a third less in the CI's caches, which GitHub limits to 10 GB for the whole repository)
+[profile.release.package."*"]
+debug = 0
+
+[profile.dev]
+opt-level = 1
+
+# the Android build (scripts/build-android.sh): the release profile without debug info (a
+# phone's app carries no 300 MB of symbols)
+[profile.android]
+inherits = "release"
+debug = 0
+strip = "debuginfo"
+
+# (a patch that no longer matches the version wgpu asks for is dropped with only a warning;
+# the Security audit workflow fails when Cargo.lock lists one as unused)
+[patch.crates-io]
+gpu-allocator = { git = "https://github.com/openOMSI-Project/gpu-allocator", rev = "6ad8a7eeb9c3e1dcd65656f718c593a0a1a3915d" }
+# wgpu from the org's fork (upstream v29.0.4 plus fixes): GL texture units sized from the driver,
+# the GL context released while a thread waits for the GPU, errors instead of panics on driver
+# failures, Adapter::memory_info, GLES over ANGLE (Direct3D 11) on Windows, and fixes backported from
+# v30 (Vulkan acquire fence, out-of-memory checks, DX12 textureNumLevels, 3D texture init); every crate of the
+# fork that Cargo.lock lists is patched, or the fork's and crates.io's halves would not match
+wgpu = { git = "https://github.com/openOMSI-org/wgpu-openomsi", rev = "dd80c534c452e3ab6f8fb6056af02ab4cdd2a10a" }
+wgpu-core = { git = "https://github.com/openOMSI-org/wgpu-openomsi", rev = "dd80c534c452e3ab6f8fb6056af02ab4cdd2a10a" }
+wgpu-core-deps-apple = { git = "https://github.com/openOMSI-org/wgpu-openomsi", rev = "dd80c534c452e3ab6f8fb6056af02ab4cdd2a10a" }
+wgpu-core-deps-emscripten = { git = "https://github.com/openOMSI-org/wgpu-openomsi", rev = "dd80c534c452e3ab6f8fb6056af02ab4cdd2a10a" }
+wgpu-core-deps-windows-linux-android = { git = "https://github.com/openOMSI-org/wgpu-openomsi", rev = "dd80c534c452e3ab6f8fb6056af02ab4cdd2a10a" }
+wgpu-hal = { git = "https://github.com/openOMSI-org/wgpu-openomsi", rev = "dd80c534c452e3ab6f8fb6056af02ab4cdd2a10a" }
+wgpu-types = { git = "https://github.com/openOMSI-org/wgpu-openomsi", rev = "dd80c534c452e3ab6f8fb6056af02ab4cdd2a10a" }
+wgpu-naga-bridge = { git = "https://github.com/openOMSI-org/wgpu-openomsi", rev = "dd80c534c452e3ab6f8fb6056af02ab4cdd2a10a" }
+naga = { git = "https://github.com/openOMSI-org/wgpu-openomsi", rev = "dd80c534c452e3ab6f8fb6056af02ab4cdd2a10a" }
