@@ -268,8 +268,9 @@ pub fn parse_o3d(bytes: &[u8]) -> Result<Mesh, O3dError> {
                 c.p += size;
                 let u16_at = |r: &[u8], i: usize| u16::from_le_bytes([r[i], r[i + 1]]);
                 if long_indices {
-                    let u32_at =
-                        |r: &[u8], i: usize| u32::from_le_bytes([r[i], r[i + 1], r[i + 2], r[i + 3]]);
+                    let u32_at = |r: &[u8], i: usize| {
+                        u32::from_le_bytes([r[i], r[i + 1], r[i + 2], r[i + 3]])
+                    };
                     mesh.triangles
                         .extend(records.chunks_exact(14).map(|r| Triangle {
                             indices: [u32_at(r, 0), u32_at(r, 4), u32_at(r, 8)],
