@@ -4,6 +4,7 @@
 //! crawl they are far too stiff for an explicit step of a millisecond.
 
 use crate::contact::Rail;
+use crate::linear::solve;
 use crate::track::Route;
 
 /// Below this reference speed (m/s) creepage is not divided by the speed itself.
@@ -78,29 +79,6 @@ pub struct Input {
     pub brake: f64,
 }
 
-/// Solve a 4x4 system by elimination with partial pivoting.
-fn solve(mut a: [[f64; 5]; 4]) -> [f64; 4] {
-    for col in 0..4 {
-        let pivot = (col..4)
-            .max_by(|&i, &j| a[i][col].abs().total_cmp(&a[j][col].abs()))
-            .unwrap_or(col);
-        a.swap(col, pivot);
-        let top = a[col];
-        for row in a.iter_mut().skip(col + 1) {
-            let f = row[col] / top[col];
-            for (x, t) in row.iter_mut().zip(top).skip(col) {
-                *x -= f * t;
-            }
-        }
-    }
-    let mut x = [0.0; 4];
-    for i in (0..4).rev() {
-        let rest: f64 = (i + 1..4).map(|j| a[i][j] * x[j]).sum();
-        x[i] = (a[i][4] - rest) / a[i][i];
-    }
-    x
-}
-
 impl State {
     /// Rolling without slip at `v`.
     pub fn rolling(v: f64, p: &Params) -> Self {
@@ -140,12 +118,11 @@ impl State {
             let (gx, gy) = rail.slopes(value(cx), value(cy), p.axle_load / 2.0, p.patch, speed);
             // longitudinal force = +gx * sx: forward on the body, against the wheel's turn
             let fx_on = [1.0, -r, 0.0, -side * p.half_base];
-            // lateral force = -gy * sy
-            let fy_on = [0.0, 0.0, -1.0, 0.0];
+            // lateral force = -gy * sy; on a yawed wheel it also holds the car back
             for i in 0..4 {
                 for j in 0..4 {
                     a[i][j] -= fx_on[i] * gx * cx[j] / speed;
-                    a[i][j] -= fy_on[i] * gy * cy[j] / speed;
+                    a[i][j] += cy[i] * gy * cy[j] / speed;
                 }
             }
         }
