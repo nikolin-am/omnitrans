@@ -1,7 +1,8 @@
 //! Running gear of real cars. Each figure says whether it is from a source or assumed.
 //!
 //! Sources: transportszynowy.pl (105N data and construction), tramwar.pl (N/4N),
-//! trampicturebook.de (KT4D, Cottbus). Track gauge is taken as standard (Poznań).
+//! trampicturebook.de (KT4D, Cottbus), eltroll2.ru (71-605). Track gauge is standard unless
+//! a car says otherwise.
 
 use crate::bogie::Bogie;
 use crate::wheelset::Params;
@@ -49,4 +50,20 @@ pub fn konstal_105n() -> Bogie {
 /// One bogie of a Tatra KT4D: 19.75 t car, 630 mm new wheels, 1.9 m wheelbase (source).
 pub fn tatra_kt4() -> Bogie {
     gear(19_750.0, 2.0, 0.630, 1.9)
+}
+
+/// One bogie of a Tatra T3: 16 t car (source); 700 mm wheels and 1.9 m wheelbase (assumed).
+pub fn tatra_t3() -> Bogie {
+    gear(16_000.0, 2.0, 0.70, 1.9)
+}
+
+/// One bogie of a KTM-5M3: 18 t car, 4.7 t bogie, 1524 mm gauge (source); 700 mm wheels
+/// and 1.94 m wheelbase (assumed).
+pub fn ktm_5m3() -> Bogie {
+    let mut b = gear(18_000.0, 2.0, 0.70, 1.94);
+    b.wheelset.half_base = 0.797;
+    // sprung on coil springs (source); how stiffly is assumed
+    b.wheelset.lateral = (6.0e6, 4.0e4);
+    b.wheelset.yaw = (6.0e6, 4.0e4);
+    b
 }

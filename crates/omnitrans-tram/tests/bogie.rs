@@ -6,11 +6,13 @@ use omnitrans_tram::wheelset::Input;
 
 const DT: f64 = 0.001;
 
-fn cars() -> [(&'static str, Bogie); 3] {
+fn cars() -> [(&'static str, Bogie); 5] {
     [
         ("4N", vehicles::konstal_4n()),
         ("105N", vehicles::konstal_105n()),
         ("KT4", vehicles::tatra_kt4()),
+        ("T3", vehicles::tatra_t3()),
+        ("KTM-5M3", vehicles::ktm_5m3()),
     ]
 }
 
