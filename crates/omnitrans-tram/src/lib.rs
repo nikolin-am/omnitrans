@@ -2,6 +2,7 @@
 
 pub mod bogie;
 pub mod contact;
+pub mod drive;
 mod linear;
 pub mod track;
 pub mod vehicles;
